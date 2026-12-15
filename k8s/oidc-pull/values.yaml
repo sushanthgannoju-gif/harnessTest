@@ -8,8 +8,9 @@ replicas: 1
 # Full image reference, registry host included.
 image: <+artifacts.primary.image>
 
-# Base64 docker config. With an OIDC Artifactory connector this currently
-# decodes to {"username":"null","password":"null"} -- that is the bug.
+# Base64 docker config. With an OIDC Artifactory connector this now decodes to
+# {"<host>":{"username":"<provider>/<provider>","password":"<jfrog-token>"}},
+# i.e. the token exchange resolved. Consumed as kubernetes.io/dockercfg.
 dockercfg: <+artifacts.primary.imagePullSecret>
 
 pullSecretName: oidc-jfrog-secret
