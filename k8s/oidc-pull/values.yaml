@@ -2,17 +2,14 @@
 #
 # Forces the kubelet to authenticate to a private JFrog Docker repo using the
 # credentials Harness puts in <+artifacts.primary.imagePullSecret>.
-#
-# Override from the service:
-#   image: <+artifacts.primary.image>
-#   dockercfg: <+artifacts.primary.imagePullSecret>
 name: oidc-pull-test
 replicas: 1
 
 # Full image reference, registry host included.
-image: ""
+image: <+artifacts.primary.image>
 
-# Base64 docker config. Must be non-empty or the Secret renders invalid.
-dockercfg: ""
+# Base64 docker config. With an OIDC Artifactory connector this currently
+# decodes to {"username":"null","password":"null"} -- that is the bug.
+dockercfg: <+artifacts.primary.imagePullSecret>
 
 pullSecretName: oidc-jfrog-secret
