@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{.Values.name}}
+  labels:
+    app: {{.Values.name}}
+spec:
+  replicas: {{.Values.replicas}}
+  selector:
+    matchLabels:
+      app: {{.Values.name}}
+  template:
+    metadata:
+      labels:
+        app: {{.Values.name}}
+    spec:
+      imagePullSecrets:
+        - name: {{.Values.pullSecretName}}
+      containers:
+        - name: {{.Values.name}}
+          image: {{.Values.image}}
+          # Always, so a layer already cached on the node can never make a
+          # failed authentication look like a successful pull.
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80

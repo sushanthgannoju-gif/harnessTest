@@ -1,0 +1,20 @@
+# AWS ECR OIDC image-pull repro
+#
+# Forces the kubelet to authenticate to a private ECR repo using the
+# credentials Harness puts in <+artifacts.primary.imagePullSecret>, which for
+# an OIDC AWS connector are obtained via AssumeRoleWithWebIdentity ->
+# ecr:GetAuthorizationToken.
+name: ecr-oidc-pull-test
+replicas: 1
+
+# Full image reference, registry host included. Renders to
+# <acct>.dkr.ecr.<region>.amazonaws.com/<repo>:<tag>
+image: <+artifacts.primary.image>
+
+# Base64 docker config. For ECR this decodes to
+# {"<acct>.dkr.ecr.<region>.amazonaws.com":{"username":"AWS","password":"<ecr-token>"}}
+# i.e. the same legacy .dockercfg shape Artifactory uses -- no {"auths":{}}
+# wrapper. Consumed as kubernetes.io/dockercfg.
+dockercfg: <+artifacts.primary.imagePullSecret>
+
+pullSecretName: oidc-ecr-secret
